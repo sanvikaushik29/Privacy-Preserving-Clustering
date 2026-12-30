@@ -1,54 +1,51 @@
-# Privacy-Preserving Clustering using Noise Addition
+# 🏥 Privacy-Preserving Clustering for Healthcare Data
 
-A comparative study of how noise added for data anonymization affects clustering quality, using K-Medoids, DBSCAN and Agglomerative Hierarchical clustering, with an interactive dashboard.
+**A comparative study of clustering-based noise addition for healthcare data anonymization**
 
-## Repository structure
+> How can we learn from patient data while exposing less about the individual patient?
 
-| Path | Contents |
-|---|---|
-| `finalDBSCAN_1.ipynb` | DBSCAN experiments (Breast Cancer, Pima Diabetes, Heart Disease) |
-| `kmedoids__1_.ipynb` | K-Medoids experiments (Breast Cancer, synthetic stand-in for Pima, Wine) |
-| `2send.ipynb` | Agglomerative experiments (Breast Cancer, Pima Diabetes, Wine) |
-| `frontend/Noise_clustering_dashboard.html` | Interactive dashboard of the results |
+## The problem
 
-## Method
+Healthcare data can help researchers find patterns, such as groups of patients with similar clinical characteristics. It is also deeply personal. Removing names and ID numbers is often not enough, because a combination of other details can still point to a person.
 
-1. Standardise the data and cluster it (baseline).
-2. Add noise and cluster again (unconstrained noise).
-3. Add constrained noise and cluster again. The constraint differs by algorithm:
-   - **DBSCAN:** noise where cluster value ranges overlap, pushing values toward the cluster median.
-   - **K-Medoids:** noise level scaled by each cluster's spread.
-   - **Agglomerative:** noisy values clipped to each attribute's dataset-wide min and max.
-4. Compare clustering quality, mainly using the Adjusted Rand Index (ARI).
+One answer is to add **noise**: small random changes to the values before the data is shared. But noise added without care can blur the very patterns that made the data useful.
 
-The constrained methods do not reduce ARI loss in every case. The experiments measure clustering utility and do not provide a formal privacy guarantee.
+## Our idea
 
-## Running the dashboard
+Instead of treating every data point the same way, we let the structure of the clusters guide how noise is added. We study this across three families of clustering:
 
-Open `frontend/Noise_clustering_dashboard.html` in a browser.
+| Approach | How noise is guided | Notebook |
+|---|---|---|
+| **DBSCAN** (density-based) | Acts where cluster value ranges overlap, moving values toward their own cluster's median | [View](dbscan%20noise%20addition%20approach.ipynb) |
+| **K-Medoids** (partitional) | Scales the noise by how spread out each cluster is | [View](kmedoids%20noise%20addition%20approach.ipynb) |
+| **Agglomerative** (hierarchical) | Keeps noisy values within each attribute's observed range | [View](agglomerative%20noise%20addition%20approach.ipynb) |
 
-## Running the notebooks
+Each is compared with unguided noise, using measures such as the Adjusted Rand Index (ARI), where a higher score means the clusters agree better with the known classes.
 
-DBSCAN and Agglomerative:
+## Why it matters for healthcare
 
-```bash
-pip install numpy pandas matplotlib seaborn scikit-learn jupyter
-```
+Work in this direction could help with:
 
-They download some datasets, so an internet connection is needed.
+- **Research collaboration:** hospitals and researchers sharing data with less exposure of individual values
+- **Patient stratification:** finding groups with similar profiles in protected data
+- **Trust:** giving patients more confidence that their information is handled carefully
+- **Informed choices:** showing how much analytical quality is traded for perturbation
 
-K-Medoids needs `scikit-learn-extra` with older library versions. Use a separate Python 3.11 environment:
+## What we found
 
-```bash
-pip install numpy==1.26.4 pandas==2.2.2 scikit-learn==1.4.2 scikit-learn-extra==0.3.0 matplotlib ucimlrepo jupyter
-```
+- **The method can help.** With Ward clustering on breast cancer data at noise level 1.0, ARI fell from 0.575 to 0.301 with unguided noise, but only to 0.397 with range-limited noise.
+- **DBSCAN showed a clear example.** On breast cancer data with Laplace noise at level 0.2, the loss in ARI was 0.023 with our method against 0.205 without it.
+- **It does not always win.** Results depend on the algorithm, dataset and noise level. On the Wine data, range-limited noise did worse at higher noise levels.
 
-## Note on data
+## Explore the dashboard
 
-`kmedoids__1_.ipynb` has `USE_REAL_PIMA = False`, so its "Pima" results come from randomly generated data, not patient records. Set it to `True` to use the real dataset.
+Download [`Noise_clustering_dashboard.html`](frontend/Noise_clustering_dashboard.html) and open it in a browser to compare algorithms, datasets and noise levels visually.
 
-## Team
+## Datasets
 
-Rose Bhardwaj, Sanjusha Setti Bellala, Sanvi Kaushik
+Wisconsin Breast Cancer, Pima Indians Diabetes, Heart Disease and Wine. In the K-Medoids experiments, the data labelled "Pima" is a randomly generated stand-in.
 
-Guide: Dr. Shashidhar V, Department of CSE, RV Institute of Technology and Management, Bengaluru
+## Limitations and future work
+
+This is an academic study on benchmark data. It measures how well clusters survive noise, and does **not** prove that individuals cannot be re-identified. Next steps include formal privacy measures such as differential privacy, attack-based testing and larger clinical datasets.
+
