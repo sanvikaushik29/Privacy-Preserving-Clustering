@@ -1,8 +1,8 @@
 <p align="center">
   <img src="header-dark.png" width="100%" alt="GitHub Banner">
 </p>
-Privacy Preserving Clustering in Healthcare
-**A comparative study of clustering-based noise addition for healthcare data anonymization**
+Privacy Preserving Clustering in Healthcare: 
+A comparative study of clustering-based noise addition for healthcare data anonymization
 
 > How can we learn from patient data while exposing less about the individual patient?
 
