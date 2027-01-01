@@ -1,7 +1,6 @@
 <p align="center">
   <img src="header-dark.png" width="100%" alt="GitHub Banner">
 </p>
-# 🏥 Privacy-Preserving Clustering for Healthcare Data
 
 **A comparative study of clustering-based noise addition for healthcare data anonymization**
 
